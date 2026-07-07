@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class Idea! | Dashboard</title>
+  <style>
+    :root{--bg:#0f172a;--panel:#111827;--text:#e5e7eb;--muted:#94a3b8;--a:#38bdf8;--b:#a78bfa;--line:rgba(148,163,184,.18)}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(135deg,#020617,#0f172a 50%,#111827);color:var(--text)}
+    .wrap{max-width:1200px;margin:0 auto;padding:24px}
+    .head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0 24px}
+    .brand{font-size:22px;font-weight:800}
+    .btn{background:linear-gradient(90deg,var(--a),var(--b));color:#fff;border:0;padding:12px 18px;border-radius:999px;font-weight:700;text-decoration:none;display:inline-block}
+    .layout{display:grid;grid-template-columns:260px 1fr;gap:18px}
+    .side,.main,.box{
+      background:rgba(17,24,39,.85);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 80px rgba(0,0,0,.3)
+    }
+    .side{padding:18px}.main{padding:18px}
+    .menu a{display:block;padding:12px 14px;border-radius:14px;color:var(--text);text-decoration:none;margin-bottom:8px;background:rgba(255,255,255,.03)}
+    .menu a.active{background:linear-gradient(90deg,rgba(56,189,248,.18),rgba(167,139,250,.18));border:1px solid rgba(148,163,184,.18)}
+    .hero{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+    h1{margin:0 0 6px;font-size:32px}
+    .muted{color:var(--muted);line-height:1.7}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+    .box{padding:18px}
+    .k{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+    .v{font-size:28px;font-weight:800;margin-top:8px}
+    .table{margin-top:18px;overflow:auto}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:14px 12px;border-bottom:1px solid rgba(148,163,184,.14);text-align:left}
+    th{color:var(--muted);font-weight:600}
+    @media (max-width:900px){.layout,.stats{grid-template-columns:1fr}.head{flex-direction:column;align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div class="brand">Class Idea! Dashboard</div>
+      <a class="btn" href="index.html">ログアウト</a>
+    </div>
+
+    <div class="layout">
+      <aside class="side">
+        <div class="k">Menu</div>
+        <div class="menu" style="margin-top:12px">
+          <a class="active" href="#">ホーム</a>
+          <a href="#">授業一覧</a>
+          <a href="#">課題</a>
+          <a href="#">メッセージ</a>
+          <a href="#">設定</a>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="hero">
+          <div>
+            <h1>ようこそ、Class Idea! へ</h1>
+            <div class="muted">ここに先生、クラス、課題、進捗をまとめて表示します。</div>
+          </div>
+          <a class="btn" href="#">新しい授業を作成</a>
+        </div>
+
+        <div class="stats">
+          <div class="box"><div class="k">Classes</div><div class="v">12</div></div>
+          <div class="box"><div class="k">Assignments</div><div class="v">34</div></div>
+          <div class="box"><div class="k">Students</div><div class="v">286</div></div>
+        </div>
+
+        <div class="box table">
+          <div class="k">Recent classes</div>
+          <table>
+            <thead>
+              <tr><th>クラス名</th><th>先生</th><th>状態</th><th>更新</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>英語A</td><td>Tanaka</td><td>進行中</td><td>2分前</td></tr>
+              <tr><td>情報Ⅰ</td><td>Sato</td><td>準備中</td><td>15分前</td></tr>
+              <tr><td>探究学習</td><td>Yamada</td><td>公開中</td><td>1時間前</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

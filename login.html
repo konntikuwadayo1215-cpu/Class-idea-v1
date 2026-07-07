@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class Idea! | Login</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --panel:#111827;
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+      --a:#38bdf8;
+      --b:#a78bfa;
+      --line:rgba(148,163,184,.18);
+      --danger:#fb7185;
+      --ok:#34d399;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+      background:linear-gradient(135deg,#020617,#0f172a 50%,#111827);
+      color:var(--text);
+    }
+    .wrap{max-width:940px;margin:0 auto;padding:24px}
+    .top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:12px 0 28px;
+      gap:16px;
+    }
+    .brand{
+      font-size:22px;
+      font-weight:800;
+      text-decoration:none;
+      color:inherit;
+    }
+    .panel{
+      max-width:440px;
+      margin:0 auto;
+      background:rgba(17,24,39,.85);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:24px;
+      box-shadow:0 24px 80px rgba(0,0,0,.35);
+    }
+    h1{margin:0 0 8px;font-size:30px}
+    .muted{color:var(--muted);line-height:1.7}
+    label{
+      display:block;
+      margin:16px 0 8px;
+      font-size:14px;
+      color:var(--muted);
+    }
+    input{
+      width:100%;
+      padding:14px 16px;
+      border-radius:14px;
+      border:1px solid rgba(148,163,184,.22);
+      background:#0b1220;
+      color:var(--text);
+      outline:none;
+    }
+    input:focus{
+      border-color:rgba(56,189,248,.8);
+      box-shadow:0 0 0 3px rgba(56,189,248,.12);
+    }
+    .row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:18px;
+    }
+    button,.btn{
+      border:0;
+      border-radius:999px;
+      padding:12px 18px;
+      font-weight:700;
+      cursor:pointer;
+      text-align:center;
+      text-decoration:none;
+      display:inline-block;
+    }
+    .primary{
+      background:linear-gradient(90deg,var(--a),var(--b));
+      color:#fff;
+    }
+    .ghost{
+      background:rgba(255,255,255,.06);
+      color:#fff;
+    }
+    .google{
+      width:100%;
+      margin-top:12px;
+      background:#fff;
+      color:#111827;
+    }
+    .divider{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin:18px 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .divider::before,.divider::after{
+      content:"";
+      height:1px;
+      flex:1;
+      background:rgba(148,163,184,.2);
+    }
+    .msg{
+      margin-top:14px;
+      font-size:14px;
+      min-height:20px;
+      line-height:1.6;
+    }
+    .msg.ok{color:var(--ok)}
+    .msg.err{color:var(--danger)}
+    .small{
+      margin-top:16px;
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.7;
+    }
+    .small a{color:#7dd3fc;text-decoration:none}
+    @media (max-width:560px){
+      .row{grid-template-columns:1fr}
+      .top{flex-direction:column;align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="index.html">Class Idea!</a>
+      <a class="btn ghost" href="index.html">トップへ戻る</a>
+    </div>
+
+    <div class="panel">
+      <h1>ログイン</h1>
+      <p class="muted">メール/パスワード、または Google でログインできます。</p>
+
+      <form id="authForm">
+        <label for="email">メールアドレス</label>
+        <input id="email" type="email" autocomplete="email" required>
+
+        <label for="password">パスワード</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+
+        <div class="row">
+          <button class="primary" type="submit" id="loginBtn">ログイン</button>
+          <button class="ghost" type="button" id="signupBtn">新規登録</button>
+        </div>
+
+        <div class="divider">または</div>
+
+        <button class="google" type="button" id="googleBtn">Googleでログイン</button>
+
+        <div id="message" class="msg"></div>
+      </form>
+
+      <div class="small">
+        ログイン後はダッシュボードへ移動します。<br>
+        Firebase Authentication で Email/Password と Google の両方を使う構成です。
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCeFHZp0vD58WurD-KPijRrmvAhAo4Y7KY",
+      authDomain: "my-othello-online.firebaseapp.com",
+      databaseURL: "https://my-othello-online-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "my-othello-online",
+      storageBucket: "my-othello-online.firebasestorage.app",
+      messagingSenderId: "678113858088",
+      appId: "1:678113858088:web:1db563c4804d7a26f81b1d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    const emailEl = document.getElementById("email");
+    const passwordEl = document.getElementById("password");
+    const messageEl = document.getElementById("message");
+    const loginBtn = document.getElementById("loginBtn");
+    const signupBtn = document.getElementById("signupBtn");
+    const googleBtn = document.getElementById("googleBtn");
+    const authForm = document.getElementById("authForm");
+
+    const setMsg = (text, type = "") => {
+      messageEl.className = "msg " + type;
+      messageEl.textContent = text;
+    };
+
+    const goDashboard = () => {
+      location.href = "dashboard.html";
+    };
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setMsg("ログイン中...", "");
+      loginBtn.disabled = true;
+
+      try {
+        await signInWithEmailAndPassword(auth, emailEl.value.trim(), passwordEl.value);
+        setMsg("ログインしました。", "ok");
+        setTimeout(goDashboard, 500);
+      } catch (err) {
+        setMsg(err.message, "err");
+      } finally {
+        loginBtn.disabled = false;
+      }
+    });
+
+    signupBtn.addEventListener("click", async () => {
+      setMsg("新規登録中...", "");
+      signupBtn.disabled = true;
+
+      try {
+        await createUserWithEmailAndPassword(auth, emailEl.value.trim(), passwordEl.value);
+        setMsg("登録しました。", "ok");
+        setTimeout(goDashboard, 500);
+      } catch (err) {
+        setMsg(err.message, "err");
+      } finally {
+        signupBtn.disabled = false;
+      }
+    });
+
+    googleBtn.addEventListener("click", async () => {
+      setMsg("Googleログイン中...", "");
+      googleBtn.disabled = true;
+
+      try {
+        await signInWithPopup(auth, provider);
+        setMsg("Googleでログインしました。", "ok");
+        setTimeout(goDashboard, 500);
+      } catch (err) {
+        setMsg(err.message, "err");
+      } finally {
+        googleBtn.disabled = false;
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        setMsg(`ログイン済み: ${user.email ?? user.displayName ?? "user"}`, "ok");
+      }
+    });
+  </script>
+</body>
+</html>
